@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatGPT History Exporter</title>
+    <style>
+        body {
+            width: 400px;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            margin: 0 0 20px 0;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .status {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            min-height: 50px;
+        }
+        
+        .progress {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            height: 8px;
+            margin: 10px 0;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00f2fe 0%, #4facfe 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .options {
+            margin-bottom: 20px;
+        }
+        
+        .option {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .option input[type="checkbox"] {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .option label {
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            font-size: 14px;
+            margin-bottom: 15px;
+            cursor: pointer;
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+        }
+        
+        button.primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        button.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        button.secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+        
+        button.secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+        
+        .stat-item {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            display: block;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📥 ChatGPT Exporter</h1>
+        
+        <div class="status" id="status">
+            Ready to export your ChatGPT history
+        </div>
+        
+        <div class="progress" id="progress">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        
+        <div class="options">
+            <label style="font-size: 14px; display: block; margin-bottom: 8px; font-weight: 600;">Export Format:</label>
+            <select id="format">
+                <option value="json">JSON (Complete Data)</option>
+                <option value="markdown">Markdown (Readable)</option>
+                <option value="html">HTML (Formatted)</option>
+                <option value="all">All Formats</option>
+            </select>
+            
+            <div class="option">
+                <input type="checkbox" id="includeImages" checked>
+                <label for="includeImages">Include images and media</label>
+            </div>
+            
+            <div class="option">
+                <input type="checkbox" id="includeFiles" checked>
+                <label for="includeFiles">Download attached files</label>
+            </div>
+            
+            <div class="option">
+                <input type="checkbox" id="includeCodeBlocks" checked>
+                <label for="includeCodeBlocks">Extract code blocks</label>
+            </div>
+            
+            <div class="option">
+                <input type="checkbox" id="includeMetadata" checked>
+                <label for="includeMetadata">Include full metadata</label>
+            </div>
+        </div>
+        
+        <button class="primary" id="exportBtn">
+            🚀 Start Export
+        </button>
+        
+        <button class="secondary" id="exportCurrentBtn">
+            📄 Export Current Chat Only
+        </button>
+        
+        <div class="stats" id="stats" style="display: none;">
+            <div class="stat-item">
+                <div>Conversations</div>
+                <span class="stat-value" id="convCount">0</span>
+            </div>
+            <div class="stat-item">
+                <div>Messages</div>
+                <span class="stat-value" id="msgCount">0</span>
+            </div>
+            <div class="stat-item">
+                <div>Images</div>
+                <span class="stat-value" id="imgCount">0</span>
+            </div>
+            <div class="stat-item">
+                <div>Files</div>
+                <span class="stat-value" id="fileCount">0</span>
+            </div>
+        </div>
+    </div>
+    
+    <script src="popup.js"></script>
+</body>
+</html>
