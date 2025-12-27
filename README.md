@@ -166,5 +166,3 @@ Free to use, modify, and distribute.
 This is a third-party open-source project and is not affiliated with or endorsed by OpenAI.  
 ChatGPT’s internal APIs may change without notice.
 
-
-   ername/chatgpt-history-exporter.git
