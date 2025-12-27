@@ -45,4 +45,126 @@ This extension lets you **own your conversation history** by exporting it direct
 
 1. Download or clone this repository  
    ```bash
-   git clone https://github.com/yourusername/chatgpt-history-exporter.git
+   git clone https://github.com/yourus
+
+2. Open your browser’s extensions page:
+- Edge: `edge://extensions/`
+- Chrome: `chrome://extensions/`
+
+3. Enable **Developer mode**
+
+4. Click **Load unpacked**
+
+5. Select the project folder
+
+The extension will now appear in your toolbar.
+
+---
+
+## How to Use
+
+### Export All Conversations
+
+1. Go to https://chatgpt.com and log in  
+2. Click the extension icon  
+3. Choose an export format:
+- **JSON** – full data backup  
+- **Markdown** – readable notes  
+- **HTML** – formatted browser view  
+4. (Optional) Enable date range filtering  
+5. Click **Start Export**
+
+Files download automatically to your Downloads folder.
+
+---
+
+### Export Current Conversation
+
+1. Open a ChatGPT conversation  
+2. Click the extension icon  
+3. Choose a format  
+4. Click **Export Current Chat**
+
+---
+
+## Export Formats
+
+- **JSON**  
+Best for backups, data analysis, and scripting  
+
+- **Markdown**  
+Best for reading, notes, and documentation  
+
+- **HTML**  
+Best for viewing, printing, and sharing  
+
+---
+
+## Browser Support
+
+- Microsoft Edge (Chromium)  
+- Google Chrome  
+- Brave  
+- Opera  
+- Vivaldi  
+
+Firefox and Safari are not currently supported.
+
+---
+
+## Permissions
+
+This extension requires:
+
+- Access to `chatgpt.com` to read conversations  
+- `downloads` to save exported files  
+- `storage` to save user preferences  
+- `activeTab` to access the current chat  
+
+It does **not** access browsing history, passwords, or other websites.
+
+---
+
+## Privacy & Security
+
+- All data stays on your device  
+- No third-party services  
+- No telemetry or tracking  
+- No data collection of any kind  
+
+See `privacy-policy.md` for full details.
+
+---
+
+## Contributing
+
+Contributions are welcome.
+
+1. Fork the repository  
+2. Create a feature branch  
+3. Make and test your changes  
+4. Submit a pull request  
+
+Suggested areas:
+
+- Firefox support  
+- UI improvements  
+- Conversation statistics  
+- Search across exported data  
+
+---
+
+## License
+
+MIT License.  
+Free to use, modify, and distribute.
+
+---
+
+## Disclaimer
+
+This is a third-party open-source project and is not affiliated with or endorsed by OpenAI.  
+ChatGPT’s internal APIs may change without notice.
+
+
+   ername/chatgpt-history-exporter.git
