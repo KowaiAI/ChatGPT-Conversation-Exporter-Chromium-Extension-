@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>ChatGPT Exporter</title>
+    <style>
+        body {
+            width: 400px;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+        }
+        
+        h1 {
+            margin: 0 0 20px 0;
+            font-size: 24px;
+        }
+        
+        .status {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            min-height: 50px;
+            font-size: 14px;
+        }
+        
+        label {
+            display: block;
+            margin: 15px 0 5px 0;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        
+        select, button, input {
+            width: 100%;
+            padding: 12px;
+            margin: 5px 0 10px 0;
+            border-radius: 8px;
+            border: none;
+            font-size: 14px;
+        }
+        
+        select, input {
+            background: white;
+            color: #333;
+        }
+        
+        input[type="date"] {
+            background: white;
+            color: #333;
+            cursor: pointer;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        button.secondary {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+        
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin: 0 10px 0 0;
+            cursor: pointer;
+        }
+        
+        .checkbox-wrapper label {
+            margin: 0;
+            cursor: pointer;
+            flex: 1;
+        }
+        
+        #dateFilterSection {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        
+        .help-text {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 5px;
+            font-style: italic;
+        }
+        
+        .divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.2);
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📥 ChatGPT Exporter</h1>
+        
+        <div class="status" id="status">Ready to export</div>
+        
+        <label for="format">Export Format:</label>
+        <select id="format">
+            <option value="json">JSON (Complete Data)</option>
+            <option value="markdown">Markdown (Readable)</option>
+            <option value="html">HTML (Formatted)</option>
+            <option value="all">All Formats</option>
+        </select>
+        
+        <div class="divider"></div>
+        
+        <div class="checkbox-wrapper">
+            <input type="checkbox" id="enableDateFilter">
+            <label for="enableDateFilter">Filter by date range</label>
+        </div>
+        
+        <div id="dateFilterSection" style="display: none;">
+            <label for="startDate">From (start date):</label>
+            <input type="date" id="startDate">
+            
+            <label for="endDate">To (end date):</label>
+            <input type="date" id="endDate">
+            
+            <div class="help-text">
+                💡 Leave blank to export from beginning or until now
+            </div>
+        </div>
+        
+        <div class="divider"></div>
+        
+        <button id="exportBtn">🚀 Start Export</button>
+        <button class="secondary" id="exportCurrentBtn">📄 Export Current Chat</button>
+        
+        <div class="help-text" style="margin-top: 15px; text-align: center;">
+            Use date filter for faster, focused exports
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const enableDateFilter = document.getElementById('enableDateFilter');
+            const dateFilterSection = document.getElementById('dateFilterSection');
+            const startDate = document.getElementById('startDate');
+            const endDate = document.getElementById('endDate');
+            const exportBtn = document.getElementById('exportBtn');
+            const exportCurrentBtn = document.getElementById('exportCurrentBtn');
+            const status = document.getElementById('status');
+            
+            const today = new Date().toISOString().split('T')[0];
+            endDate.value = today;
+            
+            enableDateFilter.addEventListener('change', function() {
+                if (this.checked) {
+                    dateFilterSection.style.display = 'block';
+                } else {
+                    dateFilterSection.style.display = 'none';
+                }
+            });
+            
+            function updateStatus(message, isError = false) {
+                status.textContent = message;
+                status.style.background = isError ? 
+                    'rgba(255, 59, 48, 0.3)' : 
+                    'rgba(255, 255, 255, 0.2)';
+            }
+            
+            function getExportOptions() {
+                const options = {
+                    format: document.getElementById('format').value
+                };
+                
+                if (enableDateFilter.checked) {
+                    options.dateFilter = {
+                        enabled: true,
+                        startDate: startDate.value || null,
+                        endDate: endDate.value || null
+                    };
+                } else {
+                    options.dateFilter = { enabled: false };
+                }
+                
+                return options;
+            }
+            
+            function validateDateRange() {
+                if (!enableDateFilter.checked) {
+                    return { valid: true };
+                }
+                
+                const start = startDate.value;
+                const end = endDate.value;
+                
+                if (!start && !end) {
+                    return { valid: true };
+                }
+                
+                if (start && end && start > end) {
+                    return {
+                        valid: false,
+                        message: 'Start date must be before end date'
+                    };
+                }
+                
+                if (start && start > today) {
+                    return {
+                        valid: false,
+                        message: 'Start date cannot be in the future'
+                    };
+                }
+                
+                if (end && end > today) {
+                    return {
+                        valid: false,
+                        message: 'End date cannot be in the future'
+                    };
+                }
+                
+                return { valid: true };
+            }
+            
+            exportBtn.addEventListener('click', async () => {
+                try {
+                    const validation = validateDateRange();
+                    if (!validation.valid) {
+                        updateStatus('❌ ' + validation.message, true);
+                        return;
+                    }
+                    
+                    exportBtn.disabled = true;
+                    exportCurrentBtn.disabled = true;
+                    
+                    const options = getExportOptions();
+                    
+                    if (options.dateFilter.enabled) {
+                        const start = options.dateFilter.startDate || 'beginning';
+                        const end = options.dateFilter.endDate || 'now';
+                        updateStatus(`Filtering: ${start} to ${end}...`);
+                    } else {
+                        updateStatus('Connecting to ChatGPT...');
+                    }
+                    
+                    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+                    
+                    if (!tab.url.includes('chatgpt.com') && !tab.url.includes('chat.openai.com')) {
+                        updateStatus('❌ Please open chatgpt.com first', true);
+                        exportBtn.disabled = false;
+                        exportCurrentBtn.disabled = false;
+                        return;
+                    }
+                    
+                    chrome.tabs.sendMessage(tab.id, {
+                        action: 'exportAll',
+                        options: options
+                    })
+                    .catch((error) => {
+                        console.error('Message error:', error);
+                        updateStatus('❌ Error: ' + error.message, true);
+                        exportBtn.disabled = false;
+                        exportCurrentBtn.disabled = false;
+                    });
+                    
+                } catch (error) {
+                    updateStatus('❌ Error: ' + error.message, true);
+                    exportBtn.disabled = false;
+                    exportCurrentBtn.disabled = false;
+                }
+            });
+            
+            exportCurrentBtn.addEventListener('click', async () => {
+                try {
+                    exportBtn.disabled = true;
+                    exportCurrentBtn.disabled = true;
+                    
+                    updateStatus('Exporting current conversation...');
+                    
+                    const options = getExportOptions();
+                    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+                    
+                    if (!tab.url.includes('chatgpt.com') && !tab.url.includes('chat.openai.com')) {
+                        updateStatus('❌ Please open chatgpt.com first', true);
+                        exportBtn.disabled = false;
+                        exportCurrentBtn.disabled = false;
+                        return;
+                    }
+                    
+                    chrome.tabs.sendMessage(tab.id, {
+                        action: 'exportCurrent',
+                        options: options
+                    })
+                    .catch((error) => {
+                        console.error('Message error:', error);
+                        updateStatus('❌ Error: ' + error.message, true);
+                        exportBtn.disabled = false;
+                        exportCurrentBtn.disabled = false;
+                    });
+                    
+                } catch (error) {
+                    updateStatus('❌ Error: ' + error.message, true);
+                    exportBtn.disabled = false;
+                    exportCurrentBtn.disabled = false;
+                }
+            });
+            
+            chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+                if (message.action === 'updateStatus') {
+                    updateStatus(message.text, message.isError);
+                }
+                
+                if (message.action === 'exportComplete') {
+                    updateStatus('✅ Export complete! Check Downloads.');
+                    setTimeout(() => {
+                        exportBtn.disabled = false;
+                        exportCurrentBtn.disabled = false;
+                    }, 2000);
+                }
+                
+                if (message.action === 'exportError') {
+                    updateStatus('❌ ' + message.error, true);
+                    exportBtn.disabled = false;
+                    exportCurrentBtn.disabled = false;
+                }
+                
+                sendResponse({ received: true });
+                return false;
+            });
+        });
+    </script>
+</body>
+</html>
