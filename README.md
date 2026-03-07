@@ -59,6 +59,16 @@ This extension lets you **own your conversation history** by exporting it direct
 
 The extension will now appear in your toolbar.
 
+### Firefox
+
+See [RELEASE.md](RELEASE.md) for full instructions. In brief:
+
+```bash
+npm run build:firefox
+```
+
+Then open `about:debugging#/runtime/this-firefox` in Firefox and click **Load Temporary Add-on…**, selecting any file inside `dist/firefox/`.
+
 ---
 
 ## How to Use
@@ -107,8 +117,9 @@ Best for viewing, printing, and sharing
 - Brave  
 - Opera  
 - Vivaldi  
+- Mozilla Firefox (via the separate Firefox build — see [RELEASE.md](RELEASE.md))  
 
-Firefox and Safari are not currently supported.
+Safari is not currently supported.
 
 ---
 

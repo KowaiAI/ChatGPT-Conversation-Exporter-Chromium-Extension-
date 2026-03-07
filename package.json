@@ -1,0 +1,10 @@
+{
+  "name": "chatgpt-history-exporter",
+  "version": "1.0.0",
+  "description": "Export ChatGPT conversations in Markdown, HTML, or JSON",
+  "type": "module",
+  "scripts": {
+    "build:firefox": "node scripts/build-firefox.mjs"
+  },
+  "license": "MIT"
+}
